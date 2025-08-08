@@ -1,0 +1,4 @@
+services:
+  account_management.library:
+    class: Drupal\account_management\AccountManagementLibrary
+    arguments: ['@menu.link_tree']

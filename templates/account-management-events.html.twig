@@ -1,0 +1,71 @@
+{{ attach_library('gcfujibase/my-profile') }}
+{{ attach_library('gcfujibase/order-history') }}
+{{ attach_library('gcfujibase/pager') }}
+{% set events = response.events %}
+{% set current_event_type = response.event_type %}
+{% set current_event_list = [] %}
+{% if current_event_type == 'pastEvents' %}
+  {% set current_event_list = events['Past Events'] %}
+{% elseif current_event_type == 'upcomingEvents' %}
+  {% set current_event_list = events['Upcoming Events'] %}
+{% endif %}
+
+{% if current_event_list %}
+
+  <div class="user-order__order-history-wrp">
+    <ul class="list list--padding-top">
+      <li class="list-item ord-num">{{ "Order ID"|t }}</li>
+      <li class="list-item ord-date">{{ "Date"|t }}</li>
+      <li class="list-item ord-status">{{ "Status"|t }}</li>
+      <li class="list-item ord-prod">{{ "Event"|t }}</li>
+    </ul>
+    <tbody>
+      {% for item in current_event_list %}
+        <div class="order-history">
+          <div class="order-history__ord-num">
+            <a href="{{ item.event_detail_link }}" class="order-id">
+              #{{ item.order_id}}
+            </a>
+          </div>
+          <div class="order-history__date">
+            {% if item.field_smart_date_range %}
+              {{ item.field_smart_date_range|date('d/m/Y') }}
+            {% endif %}
+          </div>
+          <div class="order-history__status order-history__status--full-width">
+            <span class="completed">
+              {{ "Application submitted"|t }}
+            </span>
+          </div>
+          <div class="order-history__products">
+            <span class="product-summary-result">
+              {{ item.event_name|raw }}
+            </span>
+          </div>
+          <div class="order-history__reorder-btn">
+            <a href="{{ item.event_detail_link }}" class="button use-ajax">
+              {{ "View Detail"|t }}
+            </a>
+          </div>
+        </div>
+      {% endfor %}
+    </tbody>
+  </div>
+{% else %}
+  <div class="no-result">
+    <b>{{ "No results found"|t }}</b>
+    {% if current_event_type == 'upcomingEvents' %}
+      <p>{{ 'You have no upcoming events. Why not explore some events?'|t }}</p>
+    {% elseif current_event_type == 'pastEvents' %}
+      <p>{{ 'You have no past events. Why not explore some events?'|t }}</p>
+    {% endif %}
+    <div class="explore-event">
+      <a href="/europe/events" class="event-cta-link">
+        {{ "Explore Events"|t }}
+      </a>
+    </div>
+  </div>
+{% endif %}
+
+
+

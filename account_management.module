@@ -1,0 +1,19 @@
+<?php
+
+/**
+ * @file
+ * Contains account_management.module.
+ */
+
+ /**
+ * Implements hook_theme().
+ */
+function account_management_theme() {
+    return [
+      'account_management_events' => [
+        'variables' => [
+          'response' => FALSE,
+        ],
+      ],
+    ];
+  }

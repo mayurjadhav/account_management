@@ -1,0 +1,5 @@
+name: 'ADB2C User Flow'
+type: module
+description: 'ADB2C Extend.'
+core_version_requirement: ^10 || ^11
+package: Account Management

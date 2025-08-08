@@ -1,0 +1,14 @@
+adb2c_userflow.customer_register:
+  path: '/customer/register'
+  defaults:
+    _form: '\Drupal\adb2c_userflow\Form\RegisterForm'
+    _title: 'Customer Registration'
+  requirements:
+    _user_is_logged_in: 'FALSE'
+adb2c_userflow.sso_reset_password:
+  path: '/customer/post_password_reset'
+  defaults:
+    _controller: '\Drupal\adb2c_userflow\Controller\PostSsoPasswordReset::redirectToLogin'
+    _title: 'Redirecting to Reset Password Page'
+  requirements:
+    _role: 'anonymous'

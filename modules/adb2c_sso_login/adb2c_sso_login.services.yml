@@ -1,0 +1,46 @@
+services:
+  adb2c_sso_login.library:
+    class: Drupal\adb2c_sso_login\Adb2cLibrary
+    arguments:
+      - '@settings'
+      - '@logger.factory'
+      - '@entity_type.manager'
+      - '@openid_connect.claims'
+      - '@openid_connect.session'
+      - '@config.factory'
+  adb2c_sso_login.sso_auto_login_subscriber:
+    class: Drupal\adb2c_sso_login\EventSubscriber\SSOAutoLoginSubscriber
+    arguments:
+      - '@logger.factory'
+      - '@entity_type.manager'
+      - '@current_user'
+      - '@externalauth.externalauth'
+      - '@adb2c_sso_login.library'
+    tags:
+      - { name: event_subscriber }
+  adb2c_sso_login.authentication.jwt_auth:
+    class: Drupal\adb2c_sso_login\Authentication\Provider\Adb2cJwtAuth
+    arguments:
+     - '@adb2c_sso_login.library'
+     - '@entity_type.manager'
+     - '@logger.factory'
+    tags:
+      - { name: authentication_provider, provider_id: 'adb2c_jwt_auth', priority: 200 }
+  adb2c_sso_login.user_update_resource:
+    class: Drupal\adb2c_sso_login\Plugin\rest\resource\UserUpdateResource
+    arguments:
+      - '@logger.factory'
+      - '@current_user'
+      - '@entity_type.manager'
+      - 'adb2c_sso_login.library'
+    tags:
+      - { name: 'rest.resource' }
+  adb2c_sso_login.user_update_api_consumer_service:
+    class: Drupal\adb2c_sso_login\UserUpdateApiService
+    arguments:
+      - '@http_client'
+      - '@logger.factory'
+      - '@config.factory'
+      - '@entity_type.manager'
+      - '@current_user'
+      - '@adb2c_sso_login.library'

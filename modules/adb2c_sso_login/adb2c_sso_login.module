@@ -1,0 +1,98 @@
+<?php
+
+/**
+ * @file
+ * Contains adb2c_sso_login.module.
+ */
+
+use Drupal\Core\Routing\TrustedRedirectResponse;
+use Drupal\Core\Url;
+use Drupal\user\UserInterface;
+
+/**
+ * Implements hook_user_login().
+ */
+function adb2c_sso_login_openid_connect_post_authorize($account, $context) {
+  // Should only process for selected openid client, else return.
+  $app = \Drupal::configFactory()->get('adb2c_sso_login.settings')->get('adb2c_app') ?? '';
+  if ($context['plugin_id'] != $app) {
+    return;
+  }
+
+  $token = $context['tokens']['access_token'];
+  $encrypted_token = \Drupal::service('adb2c_sso_login.library')->encryptData($token);
+  if ($encrypted_token) {
+    // Set a cookie with the token that can be shared across subdomains.
+    setcookie(
+      'sso_token',
+      $encrypted_token,
+      \Drupal::time()->getRequestTime() + (3600 * 24),
+      '/',
+      '.' . adb2c_sso_login_get_parent_domain(\Drupal::request()->getHost()),
+      TRUE,
+      TRUE
+    );
+  }
+}
+
+/**
+ * Get the parent domain from hostname.
+ */
+function adb2c_sso_login_get_parent_domain($hostname) {
+  $parts = explode('.', $hostname);
+  $count = count($parts);
+  if ($count >= 2) {
+    return $parts[$count - 2] . '.' . $parts[$count - 1];
+  }
+  return $hostname;
+}
+
+/**
+ * Implements hook_openid_connect_userinfo_save().
+ */
+function adb2c_sso_login_openid_connect_userinfo_save(UserInterface $account, array $context) {
+  // Should only process for selected openid client, Else return.
+  $app = \Drupal::configFactory()->get('adb2c_sso_login.settings')->get('adb2c_app') ?? '';
+  if ($context['plugin_id'] != $app) {
+    return;
+  }
+
+  // Set the email address as username when user.
+  if ($context['is_new']) {
+    $account->set('name', $context['userinfo']['email']);
+    if (isset($context['userinfo']['extension_UserRole'])) {
+      $roles = $context['userinfo']['extension_UserRole'];
+      $roles = explode(',', $roles);
+      foreach ($roles as $role) {
+        if (\Drupal::entityTypeManager()->getStorage('user_role')->load($role)) {
+          $account->addRole($role);
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Implements hook_user_logout().
+ */
+function adb2c_sso_login_user_logout($account) {
+  $request = \Drupal::request();
+  // Check if this is an SSO-triggered logout to prevent loops.
+  if ($request->query->get('sso_logout') === '1') {
+    return;
+  }
+
+  // Unset cookie during logout.
+  setcookie(
+    'sso_token',
+    '',
+    \Drupal::time()->getRequestTime() - 3600,
+    '/',
+    '.' . adb2c_sso_login_get_parent_domain(\Drupal::request()->getHost()),
+    TRUE,
+    TRUE
+  );
+  $url = Url::fromRoute('adb2c_sso_login.perform_partner_site_logout', [])->toString();
+  $response = new TrustedRedirectResponse($url);
+  $response->send();
+}

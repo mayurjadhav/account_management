@@ -1,0 +1,5 @@
+adb2c_sso_login.adb2c_settings:
+  title: 'ADB2C Settings'
+  description: 'Configure ADB2C settings.'
+  route_name: adb2c_sso_login.adb2c_config
+  base_route: entity.openid_connect_client.list

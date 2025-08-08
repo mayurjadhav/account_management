@@ -1,0 +1,79 @@
+<?php
+
+/**
+ * @file
+ * Contains adb2c_userflow.module.
+ */
+
+use Drupal\Core\Form\FormStateInterface;
+
+/**
+ * Implements hook_FORM_ID_alter().
+ */
+function adb2c_userflow_form_user_register_form_alter(&$form, FormStateInterface $form_state, $form_id) {
+  $form['actions']['submit']['#submit'][] = 'adb2c_userflow_form_form_submit';
+}
+
+/**
+ * Custom submit handler for user registration form.
+ */
+function adb2c_userflow_form_form_submit(array $form, FormStateInterface $form_state) {
+  $values = $form_state->getValues();
+  $roles = $values['roles'];
+  if (in_array('kol', $roles) || in_array('dealer', $roles)) {
+    $roles = array_intersect($roles, ['kol', 'dealer']);
+    $roles = implode(',', $roles);
+    $first_name = $values['field_first_name'][0]['value'];
+    $last_name = $values['field_last_name'][0]['value'];
+    $email = $values['mail'];
+    $password = $values['pass'];
+    $country = $values['field_country'][0]['value'];
+    $mobile_number = $values['field_mobile_number'][0]['value'];
+    $user_info = [
+      'displayName' => $first_name . ' ' . $last_name,
+      'givenName' => $first_name,
+      'surname' => $last_name,
+      'email' => $email,
+      'password' => $password,
+      'country' => $country,
+      'userRole' => $roles,
+      'mobileNumber' => $mobile_number,
+    ];
+
+    try {
+      $b2c_user = \Drupal::service('adb2c_userflow.b2c_authenticate')->createUser($user_info);
+      if (
+        isset($b2c_user['error']) &&
+        isset($b2c_user['error']['details'][0]['code']) &&
+        $b2c_user['error']['details'][0]['code'] == 'ObjectConflict' &&
+        $b2c_user['error']['details'][0]['target'] == 'userPrincipalName'
+      ) {
+        throw new \Exception('User with same email id already exsist.');
+      }
+      elseif (isset($b2c_user['error'])) {
+        $message = $b2c_user['error']['code'] . ' : ' . $email . ' : ' . $b2c_user['error']['message'];
+        \Drupal::logger('adb2c_userflow')->error('Error creating user: @message', ['@message' => $message]);
+        throw new \Exception($message);
+      }
+      else {
+        $data = [
+          'email' => $email,
+          'username' => $first_name . ' ' . $last_name,
+        ];
+
+        if (str_contains($roles, 'kol')) {
+          \Drupal::service('adb2c_userflow.mail_notifier')->sendMail('user_creation_kol', $data);
+        }
+        else {
+          \Drupal::service('adb2c_userflow.mail_notifier')->sendMail('user_creation_dealer', $data);
+        }
+        \Drupal::messenger()->addMessage("Pushed user to ADB2C successfully.");
+      }
+    }
+    catch (\Exception $e) {
+      \Drupal::logger('adb2c_userflow')->error('Exception occurred during registration: @message', ['@message' => $e->getMessage()]);
+      \Drupal::messenger()->addError($e->getMessage());
+    }
+  }
+
+}

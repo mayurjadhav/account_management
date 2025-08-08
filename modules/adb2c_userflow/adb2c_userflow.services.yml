@@ -1,0 +1,15 @@
+services:
+  adb2c_userflow.b2c_authenticate:
+    class: Drupal\adb2c_userflow\ADB2CAuthentication
+    arguments:
+     - '@http_client'
+     - '@config.factory'
+     - '@entity_type.manager'
+     - '@key.repository'
+     - '@logger.factory'
+  adb2c_userflow.mail_notifier:
+    class: \Drupal\adb2c_userflow\MailNotifier
+    arguments:
+     - '@message_notify.sender'
+     - '@config.factory'
+     - '@entity_type.manager'

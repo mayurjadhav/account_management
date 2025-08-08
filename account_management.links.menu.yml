@@ -1,0 +1,9 @@
+account_management.ems_config:
+  title: 'EMS Api Config'
+  parent: system.admin_config_development
+  route_name: account_management.ems_config
+account_management.page:
+  title: 'My Account'
+  weight: -10
+  route_name: account_management.user_my_account_page
+  menu_name: account

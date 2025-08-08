@@ -1,0 +1,7 @@
+name: SSO Auto Login
+type: module
+description: Provides automatic SSO login across multiple Drupal sites using cookies
+core_version_requirement: ^9 || ^10
+package: Account Management
+dependencies:
+  - openid_connect_windows_aad:openid_connect_windows_aad

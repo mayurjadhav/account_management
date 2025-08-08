@@ -1,0 +1,43 @@
+account_management.user_my_account_page:
+  path: '/my-account'
+  defaults:
+    _controller: '\Drupal\account_management\Controller\UserMyAccountPage::content'
+    _title: 'My Account'
+  requirements:
+    _role: 'authenticated'
+
+account_management.user_my_profile_page:
+  path: '/my-account/profile'
+  defaults:
+    _controller: '\Drupal\account_management\Controller\UserMyProfilePage::content'
+    _title: 'Profile'
+  requirements:
+    _role: 'authenticated'
+account_management.manage_upcoming_events:
+  path: '/my-account/upcoming-events'
+  defaults:
+    _controller: '\Drupal\account_management\Controller\ManageEventsController::buildUpcomingEvents'
+    _title: 'Upcoming Events'
+  requirements:
+    _role: 'authenticated'
+account_management.manage_past_events:
+  path: '/my-account/past-events'
+  defaults:
+    _controller: '\Drupal\account_management\Controller\ManageEventsController::buildPastEvents'
+    _title: 'Past Events'
+  requirements:
+    _role: 'authenticated'
+account_management.ems_config:
+  path: '/admin/config/ems-api-config'
+  defaults:
+    _form: '\Drupal\account_management\Form\EmsApiConfigForm'
+    _title: 'EMS Api Configurations'
+  requirements:
+    _permission: 'administer site configuration'
+account_management.customer_edit_profile:
+  path: '/customer/edit/profile'
+  defaults:
+    _form: '\Drupal\account_management\Form\EditProfileForm'
+    _title: 'Edit Profile'
+  requirements:
+    _role: 'authenticated'

@@ -1,0 +1,28 @@
+adb2c_sso_login.adb2c_config:
+  path: '/admin/config/adb2c-config'
+  defaults:
+    _form: '\Drupal\adb2c_sso_login\Form\Adb2cConfigForm'
+    _title: 'AD B2C Configurations'
+  requirements:
+    _permission: 'administer openid connect clients'
+adb2c_sso_login.perform_partner_site_logout:
+  path: '/adb2c_sso/partner_logout'
+  defaults:
+    _controller: '\Drupal\adb2c_sso_login\Controller\PartnerSiteLogout::performPartnerLogout'
+    _title: 'Perform Logout'
+  requirements:
+    _role: 'anonymous'
+adb2c_sso_login.redirect_to_regional_site:
+  path: '/adb2c_sso/post_logout'
+  defaults:
+    _controller: '\Drupal\adb2c_sso_login\Controller\PartnerSiteLogout::redirectToRegionalSite'
+    _title: 'Perform Post Logout Redirect'
+  requirements:
+    _role: 'anonymous'
+adb2c_sso_login.redirect_to_employee_login:
+  path: '/employee/login'
+  defaults:
+    _controller: '\Drupal\adb2c_sso_login\Controller\EmployeeLogin::redirectToAdLogin'
+    _title: 'Perform Employee Login Redirect'
+  requirements:
+    _role: 'anonymous'
