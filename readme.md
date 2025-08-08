@@ -2,6 +2,7 @@
 
 ## Module Structure
 
+```basah
 account_management/
 │
 ├── account_management.info.yml
@@ -16,6 +17,7 @@ account_management/
 │
 └── src/
     └── AccountManagementLibrary.php
+```
 
 ## Dependencies
 
@@ -40,21 +42,21 @@ account_management/
 
 1. ADB2C SSO Login (adb2c_sso_login)
 
--- Integrates Azure AD B2C with Drupal.
+   - Integrates Azure AD B2C with Drupal.
 
--- Provides JWT authentication, user auto-login, and logout handling.
+   - Provides JWT authentication, user auto-login, and logout handling.
 
--- Offers REST API endpoints for updating user data.
+   - Offers REST API endpoints for updating user data.
 
 ### See: modules/adb2c_sso_login/readme.md
 
 2. ADB2C User Flow (adb2c_userflow)
 
--- Implements custom Azure AD B2C user flows.
+   - Implements custom Azure AD B2C user flows.
 
--- Includes registration form, password reset functionality, and email notifications.
+   - Includes registration form, password reset functionality, and email notifications.
 
--- Supports frontend enhancements like password toggle visibility.
+   - Supports frontend enhancements like password toggle visibility.
 
 ### See: modules/adb2c_userflow/readme.md
 
@@ -62,8 +64,8 @@ account_management/
 
 1. After enabling modules, navigate to:
 
--- Configuration → People → ADB2C Settings (from adb2c_sso_login)
+   - Configuration → People → ADB2C Settings (from adb2c_sso_login)
 
--- Configuration → People → User Flow Settings (from adb2c_userflow)
+   - Configuration → People → User Flow Settings (from adb2c_userflow)
 
 2. Enter Azure AD B2C tenant details, client ID, and related settings as per your application requirements.
